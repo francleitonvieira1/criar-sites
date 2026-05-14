@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Web Designer Pro</title>
+    <style>
+        /* Importando fontes extras do Google */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Playfair+Display:ital@1&family=Roboto+Mono&family=Bangers&display=swap');
+
+        :root {
+            --accent: #ff007b;
+            --sidebar-w: 300px;
+            --panel-bg: #0f0f13;
+        }
+
+        * { box-sizing: border-box; transition: background 0.3s, border 0.3s; }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* TELA DE START ANIMADA */
+        #splash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        #splash h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5vw;
+            color: var(--accent);
+            text-shadow: 0 0 20px var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0.5; transform: scale(0.95); }
+        }
+
+        #splash button {
+            margin-top: 30px;
+            padding: 20px 80px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        #splash button:hover { background: var(--accent); color: white; }
+
+        /* SIDEBAR (PAINEL DE CONTROLE) */
+        #sidebar {
+            position: fixed;
+            left: 0; top: 0;
+            width: var(--sidebar-w);
+            height: 100%;
+            background: var(--panel-bg);
+            border-right: 1px solid #333;
+            padding: 25px;
+            z-index: 1000;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .category { border-bottom: 1px solid #222; padding-bottom: 15px; }
+        .category h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #666; margin-bottom: 15px; }
+
+        .control-row { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        label { font-size: 13px; color: #bbb; }
+
+        input[type="color"], select, input[type="range"] {
+            width: 100%;
+            background: #1e1e24;
+            border: 1px solid #444;
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        button.action-btn {
+            background: #2d2d3a;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        button.action-btn:hover { background: var(--accent); }
+
+        /* ÁREA DO CANVAS */
+        #canvas {
+            margin-left: var(--sidebar-w);
+            width: calc(100% - var(--sidebar-w));
+            height: 100vh;
+            position: relative;
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 30px 30px; /* Grade de design */
+        }
+
+        /* BLOCOS DENTRO DO SITE */
+        .card {
+            position: absolute;
+            width: 280px;
+            height: 200px;
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            cursor: move;
+            resize: both;
+            overflow: hidden;
+            border: 3px solid transparent;
+        }
+
+        .card:hover { border-color: var(--accent); }
+        .card .controls {
+            position: absolute;
+            top: 5px; right: 5px;
+            display: none;
+            gap: 5px;
+        }
+        .card:hover .controls { display: flex; }
+
+        .card button {
+            width: 24px; height: 24px;
+            border: none; border-radius: 50%;
+            cursor: pointer; font-size: 10px;
+        }
+
+        .card h2, .card p { outline: none; margin: 0 0 10px 0; }
+
+        /* FIGURAS GIGANTES */
+        .icon-large { font-size: 80px; display: block; margin: 10px auto; text-align: center; }
+
+        /* PALETAS DE CORES */
+        .palette-swatch { width: 100%; height: 35px; border-radius: 4px; border: none; cursor: pointer; margin-bottom: 5px; display: flex; overflow: hidden; }
+        .c1, .c2 { width: 50%; height: 100%; }
+
+        .helper-text {
+            position: fixed; bottom: 20px; right: 20px;
+            color: #666; font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <h1>WEB STUDIO PRO</h1>
+        <p>CONSTRUTOR DE INTERFACES DINÂMICAS</p>
+        <button onclick="bootSystem()">START ENGINE</button>
+    </div>
+
+    <div id="sidebar">
+        <h2 style="color:var(--accent); font-family: 'Orbitron';">DASHBOARD</h2>
+
+        <div class="category">
+            <h3>🎨 Ambiente</h3>
+            <div class="control-row">
+                <label>Fundo da Página</label>
+                <input type="color" id="bgBody" value="#1a1a1a">
+            </div>
+            <div class="control-row">
+                <label>Opacidade Global dos Blocos</label>
+                <input type="range" id="globalAlpha" min="0.1" max="1" step="0.1" value="1">
+            </div>
+        </div>
+
+        <div class="category">
+            <h3>🌈 Paletas Sugeridas</h3>
+            <button class="palette-swatch" onclick="applyTheme('#000000', '#00ff88')">
+                <div class="c1" style="background:#000"></div><div class="c2" style="background:#00ff88"></div>
+            </button>
+            <button class="palette-swatch" onclick="applyTheme('#2f3542', '#ffa502')">
+                <div class="c1" style="background:#2f3542"></div><div class="c2" style="background:#ffa502"></div>
+            </button>
+            <button class="palette-swatch" onclick="applyTheme('#ffffff', '#2f3640')">
+                <div class="c1" style="background:#fff"></div><div class="c2" style="background:#2f3640"></div>
+            </button>
+            <button class="palette-swatch" onclick="applyTheme('#1e1e2e', '#ff007b')">
+                <div class="c1" style="background:#1e1e2e"></div><div class="c2" style="background:#ff007b"></div>
+            </button>
+        </div>
+
+        <div class="category">
+            <h3>🔤 Tipografia</h3>
+            <select id="fontMaster">
+                <option value="'Segoe UI'">Padrão Sans</option>
+                <option value="'Orbitron'">Futurista (Gamer)</option>
+                <option value="'Roboto Mono'">Código (Tech)</option>
+                <option value="'Playfair Display'">Luxo (Serif)</option>
+                <option value="'Bangers'">Quadrinhos</option>
+                <option value="'Impact'">Publicidade</option>
+            </select>
+        </div>
+
+        <div class="category">
+            <h3>➕ Inserir Elementos</h3>
+            <div class="btn-grid">
+                <button class="action-btn" onclick="addObj('text')">Novo Texto</button>
+                <button class="action-btn" onclick="addObj('fig', '💎')">Diamante</button>
+                <button class="action-btn" onclick="addObj('fig', '⚡')">Raio</button>
+                <button class="action-btn" onclick="addObj('fig', '🎮')">Joystick</button>
+                <button class="action-btn" onclick="addObj('fig', '🌈')">Arco-Íris</button>
+                <button class="action-btn" onclick="addObj('fig', '🛡️')">Escudo</button>
+                <button class="action-btn" onclick="addObj('fig', '🌍')">Planeta</button>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" style="background:#ff4757; color:white; border:none; padding:10px; border-radius:5px; cursor:pointer;">REINICIAR TUDO</button>
+    </div>
+
+    <div id="canvas"></div>
+
+    <div class="helper-text">
+        Dica: Use as bordas inferiores dos blocos para redimensionar. Segure e arraste para mover.
+    </div>
+
+    <script>
+        let zIndexCount = 10;
+
+        function bootSystem() {
+            document.getElementById('splash').style.display = 'none';
+            document.getElementById('sidebar').style.display = 'flex';
+            addObj('text', '', 400, 100);
+        }
+
+        // --- CONTROLES GERAIS ---
+        document.getElementById('bgBody').addEventListener('input', (e) => {
+            document.body.style.backgroundColor = e.target.value;
+        });
+
+        document.getElementById('fontMaster').addEventListener('change', (e) => {
+            document.body.style.fontFamily = e.target.value;
+        });
+
+        document.getElementById('globalAlpha').addEventListener('input', (e) => {
+            document.querySelectorAll('.card').forEach(c => c.style.opacity = e.target.value);
+        });
+
+        function applyTheme(bg, cardColor) {
+            document.body.style.backgroundColor = bg;
+            document.getElementById('bgBody').value = bg;
+            document.querySelectorAll('.card').forEach(c => {
+                c.style.backgroundColor = cardColor;
+                // Ajusta cor do texto automaticamente (preto ou branco) conforme o fundo do card
+                c.style.color = (cardColor === '#2f3640' || cardColor === '#2f3542' || cardColor === '#1e1e2e' || cardColor === '#000000') ? 'white' : '#333';
+            });
+        }
+
+        // --- LÓGICA DE CRIAÇÃO ---
+        function addObj(type, content = '', x = 400, y = 200) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.left = x + 'px';
+            card.style.top = y + 'px';
+            card.style.zIndex = zIndexCount++;
+            
+            let innerHtml = `
+                <div class="controls">
+                    <button style="background:#ffa502" onclick="duplicate(this.parentElement.parentElement)">D</button>
+                    <button style="background:#ff4757; color:white" onclick="this.parentElement.parentElement.remove()">X</button>
+                </div>
+            `;
+
+            if(type === 'text') {
+                innerHtml += `
+                    <div contenteditable="true">
+                        <h2 style="font-size:24px">Título do Bloco</h2>
+                        <p>Escreva seu conteúdo aqui. Você pode arrastar este bloco ou mudar o tamanho dele puxando o canto.</p>
+                    </div>`;
+            } else {
+                innerHtml += `
+                    <div style="text-align:center">
+                        <span class="icon-large">${content}</span>
+                        <p contenteditable="true" style="font-weight:bold">Legenda</p>
+                    </div>`;
+            }
+
+            card.innerHTML = innerHtml;
+            document.getElementById('canvas').appendChild(card);
+            makeDraggable(card);
+        }
+
+        function duplicate(el) {
+            addObj(el.querySelector('.icon-large') ? 'fig' : 'text', 
+                   el.querySelector('.icon-large')?.innerText || '', 
+                   parseInt(el.style.left) + 30, 
+                   parseInt(el.style.top) + 30);
+        }
+
+        // --- SISTEMA DE ARRASTE (DRAG) ---
+        function makeDraggable(el) {
+            let p1 = 0, p2 = 0, p3 = 0, p4 = 0;
+            el.onmousedown = (e) => {
+                // Traz para frente ao clicar
+                el.style.zIndex = zIndexCount++;
+
+                // Ignora arraste se estiver editando texto ou redimensionando
+                if (e.target.contentEditable === "true" || e.target.tagName === "BUTTON") return;
+                if (e.offsetX > el.offsetWidth - 30 && e.offsetY > el.offsetHeight - 30) return;
+
+                e.preventDefault();
+                p3 = e.clientX;
+                p4 = e.clientY;
+                
+                document.onmouseup = () => {
+                    document.onmouseup = null;
+                    document.onmousemove = null;
+                };
+
+                document.onmousemove = (e) => {
+                    p1 = p3 - e.clientX;
+                    p2 = p4 - e.clientY;
+                    p3 = e.clientX;
+                    p4 = e.clientY;
+                    el.style.top = (el.offsetTop - p2) + "px";
+                    el.style.left = (el.offsetLeft - p1) + "px";
+                };
+            };
+        }
+    </script>
+</body>
+</html>
